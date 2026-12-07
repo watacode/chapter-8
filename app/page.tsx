@@ -1,26 +1,23 @@
+// 記事一覧ページ
 "use client";
+
 
 import Link from "next/link";
 import Image from "next/image";
 
 import { useState, useEffect } from "react";
-import type { MicroCmsPost } from "./_types/MicroCmsPost";
+import type { ApiPost } from "./_types/ApiPost";
 
 function PostList() {
-  const [posts, setPosts] = useState<MicroCmsPost[]>([]);
+  const [posts, setPosts] = useState<ApiPost[]>([]);
   const [loading, setLoading] = useState(true);
 
   // APIでpostsを取得する処理をuseEffectで実行します。
   useEffect(() => {
     const fetcher = async () => {
-      const res = await fetch("https://gmai54xndr.microcms.io/api/v1/posts", {
-        headers: {
-          "X-MICROCMS-API-KEY": process.env
-          .NEXT_PUBLIC_MICRO_CMS_API_KEY as string,
-        },
-      });
-      const { contents } = await res.json();
-      setPosts(contents);
+      const res = await fetch("/api/posts");
+      const { posts } = await res.json();
+      setPosts(posts);
       setLoading(false);
     };
 
@@ -44,7 +41,7 @@ function PostList() {
           <Link key={post.id} href={`/posts/${post.id}`}>
             <div className="flex border-b border-gray-300 pb-6 mb-6">
               <Image
-                src={post.thumbnail.url}
+                src={post.thumbnailUrl}
                 width={256}
                 height={160}
                 alt={`${post.title}のサムネイル`}
@@ -59,12 +56,12 @@ function PostList() {
                       day: "numeric",
                     })}
                   </p>
-                  {post.categories.map((c) => (
+                  {post.postCategories.map((c) => (
                     <span
-                      key={c.id}
+                      key={c.category.id}
                       className="bg-gray-100 text-gray-600 text-base px-3 py-1 rounded-full"
                     >
-                      {c.name}
+                      {c.category.name}
                     </span>
                   ))}
                 </div>

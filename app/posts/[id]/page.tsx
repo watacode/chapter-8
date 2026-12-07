@@ -1,36 +1,28 @@
+// 記事詳細ページ
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import type { MicroCmsPost } from "../../_types/MicroCmsPost";
+import type { ApiPost } from "../../_types/ApiPost";
 import Image from "next/image";
 
 function PostDetail() {
   const { id } = useParams();
 
-  const [post, setPost] = useState<MicroCmsPost | null>(null);
+  const [post, setPost] = useState<ApiPost | null>(null);
   const [loading, setLoading] = useState(true);
 
   // APIでpostsを取得する処理をuseEffectで実行します。
   useEffect(() => {
     const fetcher = async () => {
-      const res = await fetch(
-        `https://gmai54xndr.microcms.io/api/v1/posts/${id}`,
-        {
-          headers: {
-            "X-MICROCMS-API-KEY": process.env
-            .NEXT_PUBLIC_MICRO_CMS_API_KEY as string,
-          },
-        },
-      );
-      const data = await res.json();
-      setPost(data);
+      const res = await fetch(`/api/posts/${id}`);
+      const { post } = await res.json();
+      setPost(post);
       setLoading(false);
     };
 
     fetcher();
-  }, []);
+  }, [id]);
 
   if (loading) {
     return <p className="py-6 px-4 text-xl">読み込み中</p>;
@@ -43,7 +35,7 @@ function PostDetail() {
   return (
     <div className="py-6 px-4">
       <Image
-        src={post.thumbnail.url}
+        src={post.thumbnailUrl}
         width={800}
         height={400}
         alt={`${post.title}の画像`}
@@ -58,12 +50,12 @@ function PostDetail() {
               day: "numeric",
             })}
           </p>
-          {post.categories.map((c) => (
+          {post.postCategories.map((c) => (
             <span
-              key={c.id}
+              key={c.category.id}
               className="bg-gray-100 text-gray-600 text-base px-3 py-1 rounded-full"
             >
-              {c.name}
+              {c.category.name}
             </span>
           ))}
         </div>
@@ -73,9 +65,6 @@ function PostDetail() {
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
       </div>
-      <Link href="/">
-        <h2 className="text-xl py-12">記事一覧へ戻る</h2>
-      </Link>
     </div>
   );
 }
