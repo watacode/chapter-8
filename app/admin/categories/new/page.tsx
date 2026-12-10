@@ -6,6 +6,9 @@ import { useState } from "react";
 
 import Link from "next/link";
 
+import CategoryForm from "../CategoryForm";
+import { title } from "process";
+
 function CategoriesNew() {
   const [name, setName] = useState<string>("");
 
@@ -50,36 +53,20 @@ function CategoriesNew() {
 
   return (
     <div className="px-6 py-2">
-      <h2 className="text-2xl font-bold my-6">カテゴリー作成</h2>
+      <CategoryForm
+        title="カテゴリー作成"
+        name={name}
+        setName={setName}
+        error={error}
+        onSubmit={newCategories}
+        buttonText="作成"
+      />
 
-      <div className="mb-4">
-        <label htmlFor="name" className="block mb-1">
-          カテゴリー名
-        </label>
-        <input
-          type="text"
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full border rounded px-3 py-2"
-        />
-        <p className="text-red-500 text-sm">{error.name}</p>
-      </div>
-
-      <div className="flex gap-2">
-        <button
-          className="bg-blue-500 text-white px-4 py-2 rounded"
-          onClick={newCategories}
-        >
-          作成
+      <Link href={"/admin/categories"}>
+        <button className="bg-blue-500 text-white px-4 py-2 rounded">
+          一覧へ戻る
         </button>
-
-        <Link href={"/admin/categories"}>
-          <button className="bg-blue-500 text-white px-4 py-2 rounded">
-            一覧へ戻る
-          </button>
-        </Link>
-      </div>
+      </Link>
     </div>
   );
 }

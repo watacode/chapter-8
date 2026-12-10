@@ -4,6 +4,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import CategoryForm from "../CategoryForm";
 
 function CategoriesEdit() {
   const { id } = useParams();
@@ -31,7 +32,7 @@ function CategoriesEdit() {
   const updateCategory = async () => {
     let hasError = false;
     const newErrors = {
-      name: ""
+      name: "",
     };
 
     if (name === "") {
@@ -68,37 +69,22 @@ function CategoriesEdit() {
 
   return (
     <div className="px-6 py-2">
-      <h2 className="text-2xl font-bold my-6">カテゴリー編集</h2>
+      
+      <CategoryForm
+        title="カテゴリー編集"
+        name={name}
+        setName={setName}
+        error={error}
+        onSubmit={updateCategory}
+        buttonText="更新"
+      />
 
-      <div className="mb-4">
-        <label htmlFor="name" className="block mb-1">
-          カテゴリー名
-        </label>
-        <input
-          type="text"
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full border rounded px-3 py-2"
-        />
-         <p className="text-red-500 text-sm">{error.name}</p>
-      </div>
-
-      <div className="flex gap-2">
-        <button
-          className="bg-blue-500 text-white px-4 py-2 rounded"
-          onClick={updateCategory}
-        >
-          更新
-        </button>
-
-        <button
-          className="bg-red-500 text-white px-4 py-2 rounded"
-          onClick={deleteCategory}
-        >
-          削除
-        </button>
-      </div>
+      <button
+        className="bg-red-500 text-white px-4 py-2 rounded ml-2"
+        onClick={deleteCategory}
+      >
+        削除
+      </button>
     </div>
   );
 }
