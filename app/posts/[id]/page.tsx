@@ -1,30 +1,28 @@
+// 記事詳細ページ
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import type { Post } from "../../_types/Post";
+import type { ApiPost } from "../../_types/ApiPost";
 import Image from "next/image";
 
 function PostDetail() {
   const { id } = useParams();
 
-  const [post, setPost] = useState<Post | null>(null);
+  const [post, setPost] = useState<ApiPost | null>(null);
   const [loading, setLoading] = useState(true);
 
   // APIでpostsを取得する処理をuseEffectで実行します。
   useEffect(() => {
     const fetcher = async () => {
-      const res = await fetch(
-        `https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts/${id}`,
-      );
-      const data = await res.json();
-      setPost(data.post);
+      const res = await fetch(`/api/posts/${id}`);
+      const { post } = await res.json();
+      setPost(post);
       setLoading(false);
     };
 
     fetcher();
-  }, []);
+  }, [id]);
 
   if (loading) {
     return <p className="py-6 px-4 text-xl">読み込み中</p>;
@@ -41,7 +39,7 @@ function PostDetail() {
         width={800}
         height={400}
         alt={`${post.title}の画像`}
-        className="w-full h-auto object-cover"
+        className="w-[400px] h-auto mx-auto"
       />
       <div>
         <div className="flex items-center gap-3 py-4">
@@ -52,12 +50,12 @@ function PostDetail() {
               day: "numeric",
             })}
           </p>
-          {post.categories.map((c) => (
+          {post.postCategories.map((c) => (
             <span
-              key={c}
+              key={c.category.id}
               className="bg-gray-100 text-gray-600 text-base px-3 py-1 rounded-full"
             >
-              {c}
+              {c.category.name}
             </span>
           ))}
         </div>
@@ -67,9 +65,6 @@ function PostDetail() {
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
       </div>
-      <Link href="/">
-        <h2 className="text-xl py-12">記事一覧へ戻る</h2>
-      </Link>
     </div>
   );
 }

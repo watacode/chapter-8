@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="flex justify-between items-center bg-gray-800 text-white p-6">
+        <header className="sticky top-0 z-10 flex justify-between items-center bg-gray-800 text-white p-6">
           <Link href="/">
             <h2 className="font-bold text-xl">Blog</h2>
           </Link>

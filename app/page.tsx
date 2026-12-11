@@ -1,23 +1,23 @@
+// 記事一覧ページ
 "use client";
+
 
 import Link from "next/link";
 import Image from "next/image";
 
 import { useState, useEffect } from "react";
-import type { Post } from "./_types/Post";
+import type { ApiPost } from "./_types/ApiPost";
 
 function PostList() {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<ApiPost[]>([]);
   const [loading, setLoading] = useState(true);
 
   // APIでpostsを取得する処理をuseEffectで実行します。
   useEffect(() => {
     const fetcher = async () => {
-      const res = await fetch(
-        "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts",
-      );
-      const data = await res.json();
-      setPosts(data.posts);
+      const res = await fetch("/api/posts");
+      const { posts } = await res.json();
+      setPosts(posts);
       setLoading(false);
     };
 
@@ -56,12 +56,12 @@ function PostList() {
                       day: "numeric",
                     })}
                   </p>
-                  {post.categories.map((c) => (
+                  {post.postCategories.map((c) => (
                     <span
-                      key={c}
+                      key={c.category.id}
                       className="bg-gray-100 text-gray-600 text-base px-3 py-1 rounded-full"
                     >
-                      {c}
+                      {c.category.name}
                     </span>
                   ))}
                 </div>
